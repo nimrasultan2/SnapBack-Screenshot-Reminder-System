@@ -1,6 +1,7 @@
 'use client'
 import { useState, useEffect } from 'react'
 import { supabase } from '@/lib/supabase'
+import { Upload, Folder, FolderOpen, Plus, X, Trash2, Bell, Check, Search, Zap } from 'lucide-react'
 
 export default function Home() {
   const [screenshots, setScreenshots] = useState([])
@@ -30,8 +31,6 @@ export default function Home() {
     const allShots = shots || []
     setScreenshots(allShots)
     setFolders(folds || [])
-
-    // Pick up to 3 random unreviewed screenshots as reminders
     const unreviewed = allShots.filter(s => !s.reviewed)
     const shuffled = unreviewed.sort(() => 0.5 - Math.random()).slice(0, 3)
     setReminders(shuffled)
@@ -119,21 +118,20 @@ export default function Home() {
 
         .sidebar { width: 220px; min-width: 220px; background: white; border-right: 1px solid #e5e7eb; display: flex; flex-direction: column; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
         .sidebar-logo { font-size: 1rem; font-weight: 700; color: #1a1a2e; padding: 0 16px; height: 57px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid #e5e7eb; margin-bottom: 12px; flex-shrink: 0; }
-        .sidebar-logo span { width: 26px; height: 26px; background: #1a1a2e; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: white; font-size: 0.75rem; }
+        .sidebar-logo-icon { width: 26px; height: 26px; background: #1a1a2e; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; color: white; }
         .sidebar-label { font-size: 0.65rem; font-weight: 600; color: #9ca3af; letter-spacing: 0.1em; text-transform: uppercase; padding: 0 16px; margin-bottom: 6px; }
         .folder-item { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px; cursor: pointer; transition: all 0.15s; font-size: 0.82rem; color: #4b5563; }
         .folder-item:hover { background: #f9f9fb; }
         .folder-item.active { background: #f0f0ff; color: #1a1a2e; font-weight: 500; }
         .folder-item-left { display: flex; align-items: center; gap: 8px; }
-        .folder-delete { opacity: 0; font-size: 0.7rem; color: #ef4444; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+        .folder-delete { opacity: 0; color: #ef4444; cursor: pointer; padding: 2px; border-radius: 4px; display: flex; align-items: center; }
         .folder-item:hover .folder-delete { opacity: 1; }
         .new-folder-btn { display: flex; align-items: center; gap: 6px; padding: 8px 16px; font-size: 0.82rem; color: #9ca3af; cursor: pointer; transition: color 0.15s; margin-top: 4px; }
         .new-folder-btn:hover { color: #667eea; }
         .new-folder-input { margin: 4px 12px; display: flex; gap: 6px; }
         .new-folder-input input { flex: 1; border: 1px solid #e5e7eb; border-radius: 6px; padding: 6px 10px; font-size: 0.78rem; font-family: 'Inter', sans-serif; outline: none; }
         .new-folder-input input:focus { border-color: #667eea; }
-        .new-folder-input button { background: #1a1a2e; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; cursor: pointer; }
-
+        .new-folder-input button { background: #1a1a2e; color: white; border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; }
         .badge { background: #667eea; color: white; font-size: 0.6rem; font-weight: 700; padding: 1px 6px; border-radius: 20px; margin-left: 4px; }
 
         .main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
@@ -152,11 +150,11 @@ export default function Home() {
 
         .content { padding: 28px 32px 80px; }
 
-        /* Reminders */
         .reminders-section { background: linear-gradient(135deg, #f0f0ff, #faf5ff); border: 1px solid #e0e0ff; border-radius: 12px; padding: 20px; margin-bottom: 28px; }
         .reminders-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
         .reminders-title { font-size: 0.85rem; font-weight: 700; color: #4338ca; display: flex; align-items: center; gap: 8px; }
-        .reminders-dismiss { font-size: 0.72rem; color: #9ca3af; cursor: pointer; }
+        .reminders-subtitle { font-weight: 400; color: #6366f1; }
+        .reminders-dismiss { font-size: 0.72rem; color: #9ca3af; cursor: pointer; display: flex; align-items: center; gap: 4px; }
         .reminders-dismiss:hover { color: #4b5563; }
         .reminders-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 12px; }
         .reminder-card { background: white; border: 1px solid #e5e7eb; border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
@@ -164,12 +162,14 @@ export default function Home() {
         .reminder-body { padding: 10px 12px; }
         .reminder-title { font-size: 0.78rem; font-weight: 600; color: #1a1a2e; margin-bottom: 8px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
         .reminder-actions { display: flex; gap: 6px; }
-        .btn-done { flex: 1; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 5px 8px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+        .btn-done { flex: 1; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 5px 8px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .btn-done:hover { background: #dcfce7; }
-        .btn-view { flex: 1; background: #f9f9fb; color: #4b5563; border: 1px solid #e5e7eb; padding: 5px 8px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 500; cursor: pointer; transition: all 0.15s; }
+        .btn-view { flex: 1; background: #f9f9fb; color: #4b5563; border: 1px solid #e5e7eb; padding: 5px 8px; border-radius: 6px; font-family: 'Inter', sans-serif; font-size: 0.7rem; font-weight: 500; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 4px; }
         .btn-view:hover { background: #f3f4f6; }
 
-        .search-input { width: 100%; background: white; border: 1px solid #e5e7eb; color: #1a1a2e; padding: 11px 18px; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 0.875rem; outline: none; transition: all 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.06); margin-bottom: 24px; }
+        .search-wrap { position: relative; margin-bottom: 24px; }
+        .search-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #9ca3af; pointer-events: none; }
+        .search-input { width: 100%; background: white; border: 1px solid #e5e7eb; color: #1a1a2e; padding: 11px 18px 11px 40px; border-radius: 10px; font-family: 'Inter', sans-serif; font-size: 0.875rem; outline: none; transition: all 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
         .search-input::placeholder { color: #9ca3af; }
         .search-input:focus { border-color: #667eea; box-shadow: 0 0 0 3px rgba(102,126,234,0.1); }
 
@@ -184,14 +184,13 @@ export default function Home() {
         .card-summary { font-size: 0.75rem; color: #6b7280; line-height: 1.6; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         .tags { display: flex; flex-wrap: wrap; gap: 5px; }
         .tag { background: #f3f4f6; color: #4b5563; font-size: 0.65rem; font-weight: 500; padding: 2px 8px; border-radius: 20px; }
-        .reviewed-badge { position: absolute; top: 8px; right: 8px; background: #16a34a; color: white; font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; opacity: 0; transition: opacity 0.15s; }
+        .reviewed-badge { position: absolute; top: 8px; right: 8px; background: #16a34a; color: white; font-size: 0.6rem; font-weight: 700; padding: 2px 7px; border-radius: 20px; opacity: 0; transition: opacity 0.15s; display: flex; align-items: center; gap: 3px; }
         .card:hover .reviewed-badge { opacity: 1; }
-
-        .card-delete { position: absolute; top: 8px; left: 8px; background: rgba(239,68,68,0.9); color: white; border: none; border-radius: 6px; width: 28px; height: 28px; font-size: 0.75rem; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; }
+        .card-delete { position: absolute; top: 8px; left: 8px; background: rgba(239,68,68,0.9); color: white; border: none; border-radius: 6px; width: 28px; height: 28px; cursor: pointer; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; }
         .card:hover .card-delete { opacity: 1; }
 
         .empty { text-align: center; color: #9ca3af; margin-top: 80px; font-size: 0.875rem; }
-        .empty-icon { font-size: 2.5rem; margin-bottom: 12px; }
+        .empty-icon { margin-bottom: 12px; display: flex; justify-content: center; color: #d1d5db; }
 
         .overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.4); display: flex; align-items: center; justify-content: center; padding: 24px; z-index: 200; backdrop-filter: blur(4px); }
         .modal { background: white; border-radius: 16px; max-width: 640px; width: 100%; max-height: 90vh; overflow-y: auto; box-shadow: 0 24px 80px rgba(0,0,0,0.2); }
@@ -203,13 +202,13 @@ export default function Home() {
         .raw-text-label { font-size: 0.65rem; font-weight: 600; color: #9ca3af; letter-spacing: 0.1em; text-transform: uppercase; margin-bottom: 8px; }
         .raw-text-content { font-size: 0.78rem; color: #4b5563; line-height: 1.7; white-space: pre-wrap; }
         .modal-actions { display: flex; gap: 10px; margin-top: 8px; }
-        .btn-primary { flex: 1; background: #1a1a2e; color: white; border: none; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+        .btn-primary { flex: 1; background: #1a1a2e; color: white; border: none; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; transition: all 0.15s; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-primary:hover { background: #2d2d4e; }
-        .btn-danger { flex: 1; background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+        .btn-danger { flex: 1; background: #fef2f2; color: #ef4444; border: 1px solid #fecaca; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-danger:hover { background: #fee2e2; }
-        .btn-secondary { flex: 1; background: #f3f4f6; color: #4b5563; border: none; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+        .btn-secondary { flex: 1; background: #f3f4f6; color: #4b5563; border: none; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 500; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-secondary:hover { background: #e5e7eb; }
-        .btn-mark-done { flex: 1; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; }
+        .btn-mark-done { flex: 1; background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 11px; border-radius: 8px; font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; }
         .btn-mark-done:hover { background: #dcfce7; }
 
         .upload-modal { background: white; border-radius: 16px; max-width: 480px; width: 100%; padding: 28px; box-shadow: 0 24px 80px rgba(0,0,0,0.2); }
@@ -232,25 +231,32 @@ export default function Home() {
 
       <div className="layout">
         <aside className="sidebar">
-          <div className="sidebar-logo"><span>⚡</span> Snapback</div>
+          <div className="sidebar-logo">
+            <div className="sidebar-logo-icon"><Zap size={14} /></div>
+            Snapback
+          </div>
           <div className="sidebar-label">Folders</div>
           <div className={`folder-item ${!selectedFolder ? 'active' : ''}`} onClick={() => setSelectedFolder(null)}>
-            <div className="folder-item-left">📁 All Screenshots</div>
+            <div className="folder-item-left">
+              <FolderOpen size={15} /> All Screenshots
+            </div>
             {unreviewedCount > 0 && <span className="badge">{unreviewedCount}</span>}
           </div>
           {folders.map(f => (
             <div key={f.id} className={`folder-item ${selectedFolder === f.id ? 'active' : ''}`} onClick={() => setSelectedFolder(f.id)}>
-              <div className="folder-item-left">📂 {f.name}</div>
-              <span className="folder-delete" onClick={e => { e.stopPropagation(); deleteFolder(f.id) }}>✕</span>
+              <div className="folder-item-left"><Folder size={15} /> {f.name}</div>
+              <span className="folder-delete" onClick={e => { e.stopPropagation(); deleteFolder(f.id) }}><X size={13} /></span>
             </div>
           ))}
           {showNewFolder ? (
             <div className="new-folder-input">
               <input autoFocus placeholder="Folder name" value={newFolderName} onChange={e => setNewFolderName(e.target.value)} onKeyDown={e => e.key === 'Enter' && createFolder()} />
-              <button onClick={createFolder}>+</button>
+              <button onClick={createFolder}><Plus size={14} /></button>
             </div>
           ) : (
-            <div className="new-folder-btn" onClick={() => setShowNewFolder(true)}>+ New Folder</div>
+            <div className="new-folder-btn" onClick={() => setShowNewFolder(true)}>
+              <Plus size={14} /> New Folder
+            </div>
           )}
         </aside>
 
@@ -260,7 +266,7 @@ export default function Home() {
               {selectedFolder ? folders.find(f => f.id === selectedFolder)?.name : 'All Screenshots'}
             </div>
             <label className="upload-btn">
-              {uploading ? <span className="uploading-pulse">Analyzing…</span> : <><span>↑</span> Upload</>}
+              {uploading ? <span className="uploading-pulse">Analyzing…</span> : <><Upload size={14} /> Upload</>}
               <input type="file" accept="image/*" onChange={handleFileSelect} disabled={uploading} />
             </label>
           </nav>
@@ -270,21 +276,20 @@ export default function Home() {
               <h1>Your screenshots,<br /><em>finally organized.</em></h1>
               <p>Upload work screenshots, add context, and never forget why you saved them.</p>
               <label className="hero-upload-btn">
-                {uploading ? <span className="uploading-pulse">Analyzing…</span> : <><span>↑</span> Upload Screenshot</>}
+                {uploading ? <span className="uploading-pulse">Analyzing…</span> : <><Upload size={16} /> Upload Screenshot</>}
                 <input type="file" accept="image/*" onChange={handleFileSelect} disabled={uploading} />
               </label>
             </div>
           )}
 
           <div className="content">
-            {/* Reminders */}
             {!selectedFolder && !search && showReminders && reminders.length > 0 && (
               <div className="reminders-section">
                 <div className="reminders-header">
                   <div className="reminders-title">
-                    🔔 Remember these? <span style={{fontWeight: 400, color: '#6366f1'}}>You saved these but haven't reviewed them yet.</span>
+                    <Bell size={15} /> Remember these? <span className="reminders-subtitle">You saved these but haven't reviewed them yet.</span>
                   </div>
-                  <span className="reminders-dismiss" onClick={() => setShowReminders(false)}>Dismiss</span>
+                  <span className="reminders-dismiss" onClick={() => setShowReminders(false)}><X size={13} /> Dismiss</span>
                 </div>
                 <div className="reminders-grid">
                   {reminders.map(r => (
@@ -293,7 +298,7 @@ export default function Home() {
                       <div className="reminder-body">
                         <div className="reminder-title">{r.title}</div>
                         <div className="reminder-actions">
-                          <button className="btn-done" onClick={e => markReviewed(e, r.id)}>✓ Done</button>
+                          <button className="btn-done" onClick={e => markReviewed(e, r.id)}><Check size={11} /> Done</button>
                           <button className="btn-view" onClick={() => setSelected(r)}>View</button>
                         </div>
                       </div>
@@ -303,14 +308,17 @@ export default function Home() {
               </div>
             )}
 
-            <input className="search-input" type="text" placeholder="🔍  Search by title, tag, or keyword..." value={search} onChange={e => setSearch(e.target.value)} />
+            <div className="search-wrap">
+              <Search size={15} className="search-icon" />
+              <input className="search-input" type="text" placeholder="Search by title, tag, or keyword..." value={search} onChange={e => setSearch(e.target.value)} />
+            </div>
 
             {filtered.length > 0 && <div className="grid-label">{filtered.length} screenshot{filtered.length !== 1 ? 's' : ''}</div>}
             <div className="grid">
               {filtered.map(s => (
                 <div key={s.id} className="card" onClick={() => setSelected(s)}>
-                  <button className="card-delete" onClick={e => deleteScreenshot(e, s.id, s.image_url)}>🗑</button>
-                  {s.reviewed && <span className="reviewed-badge">✓ Done</span>}
+                  <button className="card-delete" onClick={e => deleteScreenshot(e, s.id, s.image_url)}><Trash2 size={13} /></button>
+                  {s.reviewed && <span className="reviewed-badge"><Check size={9} /> Done</span>}
                   <img src={s.image_url} alt={s.title} />
                   <div className="card-body">
                     <div className="card-title">{s.title}</div>
@@ -323,7 +331,7 @@ export default function Home() {
 
             {filtered.length === 0 && (
               <div className="empty">
-                <div className="empty-icon">⚡</div>
+                <div className="empty-icon"><Zap size={40} /></div>
                 {screenshots.length === 0 ? 'Upload your first screenshot to get started' : 'No results found'}
               </div>
             )}
@@ -347,10 +355,10 @@ export default function Home() {
               )}
               <div className="modal-actions">
                 {!selected.reviewed && (
-                  <button className="btn-mark-done" onClick={e => markReviewed(e, selected.id)}>✓ Mark as Done</button>
+                  <button className="btn-mark-done" onClick={e => markReviewed(e, selected.id)}><Check size={15} /> Mark as Done</button>
                 )}
-                <button className="btn-danger" onClick={e => deleteScreenshot(e, selected.id, selected.image_url)}>🗑 Delete</button>
-                <button className="btn-secondary" onClick={() => setSelected(null)}>Close</button>
+                <button className="btn-danger" onClick={e => deleteScreenshot(e, selected.id, selected.image_url)}><Trash2 size={15} /> Delete</button>
+                <button className="btn-secondary" onClick={() => setSelected(null)}><X size={15} /> Close</button>
               </div>
             </div>
           </div>
@@ -376,8 +384,8 @@ export default function Home() {
               <span className="ai-toggle-text"><strong>Analyze with AI</strong> — auto extract tags & summary</span>
             </label>
             <div className="modal-actions">
-              <button className="btn-secondary" onClick={() => setShowUploadModal(false)}>Cancel</button>
-              <button className="btn-primary" onClick={handleConfirmUpload}>Save Screenshot</button>
+              <button className="btn-secondary" onClick={() => setShowUploadModal(false)}><X size={15} /> Cancel</button>
+              <button className="btn-primary" onClick={handleConfirmUpload}><Upload size={15} /> Save Screenshot</button>
             </div>
           </div>
         </div>
